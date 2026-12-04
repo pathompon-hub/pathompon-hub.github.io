@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pathompon – หลักฐานการฝึกสหกิจศึกษา</title>
+<meta name="description" content="รูปภาพและเอกสารจากการฝึกสหกิจศึกษาของ Pathompon ที่แผนกสารสนเทศ โรงพยาบาลแห่งแรกในสังกัดมหาวิทยาลัยการแพทย์เวินโจว ปี 2026">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f5f6f8; --ink:#141b2b; --muted:#566074; --line:#d6dae2;
+  --crimson:#9e1b32; --crimson-dark:#7c1427; --white:#fff;
+  --font:"IBM Plex Sans Thai","Noto Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.65}
+a{color:var(--crimson)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--crimson);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* Hero */
+.hero{padding:56px 0 48px;border-bottom:1px solid var(--line)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:center}
+h1{font-size:clamp(2rem,4.4vw,3.2rem);line-height:1.12;margin:0 0 20px;font-weight:700;letter-spacing:-.01em}
+.lede{color:var(--muted);margin:0 0 28px;max-width:34em}
+dl.facts{margin:0 0 28px;display:grid;grid-template-columns:auto 1fr;gap:8px 20px;font-size:.95rem}
+dl.facts dt{color:var(--muted)}
+dl.facts dd{margin:0;font-weight:500}
+.links{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-block;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600;font-size:.95rem;border:2px solid var(--crimson)}
+.btn.primary{background:var(--crimson);color:var(--white)}
+.btn.primary:hover{background:var(--crimson-dark);border-color:var(--crimson-dark)}
+.btn.ghost{color:var(--crimson);background:transparent}
+.btn.ghost:hover{background:var(--white)}
+.hero-photo{margin:0}
+.hero-photo button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:4px;overflow:hidden;border-top:6px solid var(--crimson)}
+.hero-photo img{display:block;width:100%;height:auto}
+figcaption{font-size:.88rem;color:var(--muted);margin-top:8px}
+
+/* Sections */
+section{padding:56px 0 8px}
+section h2{font-size:1.6rem;line-height:1.2;margin:0 0 6px;font-weight:700}
+section>.wrap>p{margin:0 0 24px;color:var(--muted);max-width:44em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin:0;padding:0;list-style:none}
+.grid li{margin:0}
+.grid button{display:block;width:100%;padding:0;border:0;background:var(--line);cursor:zoom-in;border-radius:4px;overflow:hidden;aspect-ratio:4/3;position:relative}
+.grid img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
+.grid button:hover img{transform:scale(1.03)}
+.grid .cap{font-size:.88rem;color:var(--muted);margin:8px 0 0}
+.grid .wide{grid-column:span 2}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+
+/* Verification */
+.verify{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:32px;align-items:start}
+.verify button{padding:0;border:0;background:none;cursor:zoom-in;display:block;width:100%;border-radius:4px;overflow:hidden}
+.verify img{width:100%;height:auto;display:block}
+.verify ul{margin:0;padding-left:1.1em}
+.verify li{margin-bottom:8px}
+
+footer{margin-top:64px;padding:28px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+
+/* Lightbox */
+dialog{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh;width:100%;height:100%;color:#fff}
+dialog::backdrop{background:rgba(10,14,24,.92)}
+.lb{display:grid;grid-template-rows:1fr auto;height:100%;padding:20px;gap:12px}
+.lb-img{display:flex;align-items:center;justify-content:center;min-height:0}
+.lb-img img{max-width:100%;max-height:100%;object-fit:contain}
+.lb-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:.95rem}
+.lb-bar span{flex:1}
+.lb-bar button{background:#fff;color:var(--ink);border:0;border-radius:6px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+
+@media (max-width:820px){
+  .hero-grid,.verify{grid-template-columns:1fr}
+  .hero{padding-top:36px}
+  .grid .wide{grid-column:auto}
+  .verify > button{max-width:280px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.grid img{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>ฝึกสหกิจศึกษาที่แผนกไอทีของโรงพยาบาลมหาวิทยาลัย</h1>
+      <p class="lede">รูปภาพและเอกสารจากการฝึกสหกิจศึกษาที่ประเทศจีน ทั้งการนำเสนอผลงานปิดท้าย พิธีรับใบประกาศนียบัตร และโปรเจกต์ UI ตู้ Kiosk ที่ผมทำ</p>
+      <dl class="facts">
+        <dt>ผู้ฝึกงาน</dt><dd>Pathompon</dd>
+        <dt>สถานที่ฝึกงาน</dt><dd>โรงพยาบาลแห่งแรกในสังกัดมหาวิทยาลัยการแพทย์เวินโจว (First Affiliated Hospital of Wenzhou Medical University)</dd>
+        <dt>แผนก</dt><dd>แผนกสารสนเทศ (Department of Information)</dd>
+        <dt>สาขาวิชา</dt><dd>เทคโนโลยีสารสนเทศและวิทยาการข้อมูล</dd>
+        <dt>ระยะเวลา</dt><dd>21 พฤษภาคม 2026 – 30 ตุลาคม 2026</dd>
+      </dl>
+      <div class="links">
+        <a class="btn primary" href="certificate.jpg">ดูใบประกาศนียบัตร</a>
+        <a class="btn ghost" href="Self-Service_Kiosk_UI%20DEMO.html">เปิดเดโม UI ตู้ Kiosk</a>
+        <a class="btn ghost" href="index-en.html">English</a>
+      </div>
+    </div>
+    <figure class="hero-photo">
+      <button type="button" data-full="images/cooperative-education/farewell-ceremony/group-photo-01.jpg" data-cap="รับใบประกาศนียบัตรในพิธีรายงานผลการฝึกงานและงานเลี้ยงส่ง พร้อมทีมแผนกสารสนเทศของโรงพยาบาล">
+        <img src="images/cooperative-education/farewell-ceremony/group-photo-01.jpg" alt="รูปหมู่นักศึกษาไทยถือใบประกาศนียบัตรร่วมกับทีมแผนกสารสนเทศ" width="1600" height="1200">
+      </button>
+      <figcaption>พิธีรายงานผลการฝึกงานและงานเลี้ยงส่ง พร้อมใบประกาศนียบัตร</figcaption>
+    </figure>
+  </div>
+</header>
+
+<main>
+  <section id="ceremony">
+    <div class="wrap">
+      <h2>พิธีรับใบประกาศนียบัตร</h2>
+      <p>เมื่อสิ้นสุดการฝึกงาน นักศึกษาแต่ละคนรายงานผลการฝึกงานและได้รับใบประกาศนียบัตรจากแผนก</p>
+      <ul class="grid">
+        <li><button type="button" data-full="images/cooperative-education/farewell-ceremony/certificate-handover-01.jpg" data-cap="รับใบประกาศนียบัตร"><img loading="lazy" src="images/cooperative-education/farewell-ceremony/certificate-handover-01.jpg" alt="นักศึกษารับใบประกาศนียบัตรจากเจ้าหน้าที่"></button><p class="cap">รับใบประกาศนียบัตร</p></li>
+        <li><button type="button" data-full="images/cooperative-education/farewell-ceremony/certificate-handover-02.jpg" data-cap="มอบใบประกาศนียบัตรหน้าสไลด์ของพิธี"><img loading="lazy" src="images/cooperative-education/farewell-ceremony/certificate-handover-02.jpg" alt="เจ้าหน้าที่มอบใบประกาศนียบัตรให้นักศึกษา"></button><p class="cap">มอบใบประกาศนียบัตรให้กลุ่มนักศึกษา</p></li>
+        <li><button type="button" data-full="images/cooperative-education/farewell-ceremony/group-photo-02.jpg" data-cap="ถ่ายรูปหมู่กับทีมแผนกหลังพิธี"><img loading="lazy" src="images/cooperative-education/farewell-ceremony/group-photo-02.jpg" alt="รูปหมู่ถือใบประกาศนียบัตร (ภาพที่สอง)"></button><p class="cap">รูปหมู่กับทีมแผนก</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="presentation">
+    <div class="wrap">
+      <h2>การนำเสนอปิดท้าย: วิจัย UX ตู้ Kiosk บริการตนเองของโรงพยาบาล</h2>
+      <p>ผมนำเสนอผลรีวิว UX ของตู้ Kiosk บริการตนเองของโรงพยาบาลต่อทีมแผนก ครอบคลุมที่มาของตู้ วัตถุประสงค์ ปัญหาที่พบ (หน้าจอเป็นภาษาจีนอย่างเดียว) และข้อเสนอแนะ เช่น ปุ่มสลับเป็นภาษาอังกฤษและโหมดตัวอักษรขนาดใหญ่</p>
+      <ul class="grid">
+        <li><button type="button" data-full="images/cooperative-education/final-presentation/presentation-02.jpg" data-cap="สไลด์ภูมิหลัง: ทำไมโรงพยาบาลจึงใช้ตู้ Kiosk บริการตนเอง"><img loading="lazy" src="images/cooperative-education/final-presentation/presentation-02.jpg" alt="นำเสนอสไลด์ภูมิหลังว่าทำไมโรงพยาบาลใช้ตู้ Kiosk"></button><p class="cap">ภูมิหลัง: ทำไมโรงพยาบาลใช้ตู้ Kiosk</p></li>
+        <li><button type="button" data-full="images/cooperative-education/final-presentation/presentation-03.jpg" data-cap="วัตถุประสงค์ของการรีวิว"><img loading="lazy" src="images/cooperative-education/final-presentation/presentation-03.jpg" alt="นำเสนอวัตถุประสงค์ของการรีวิวตู้ Kiosk"></button><p class="cap">วัตถุประสงค์ของการรีวิว</p></li>
+        <li><button type="button" data-full="images/cooperative-education/final-presentation/presentation-04.jpg" data-cap="สไลด์แนะนำตู้ Kiosk: ตำแหน่งที่ตั้ง ผู้ใช้ วิธีชำระเงิน และที่ขอความช่วยเหลือ"><img loading="lazy" src="images/cooperative-education/final-presentation/presentation-04.jpg" alt="นำเสนอสไลด์แนะนำตู้ Kiosk"></button><p class="cap">ทำความรู้จักตู้ Kiosk: ผู้ใช้ การชำระเงิน การขอความช่วยเหลือ</p></li>
+        <li><button type="button" data-full="images/cooperative-education/final-presentation/presentation-05.jpg" data-cap="ข้อเสนอแนะเพื่อปรับปรุง เรียงตามลำดับความสำคัญ"><img loading="lazy" src="images/cooperative-education/final-presentation/presentation-05.jpg" alt="นำเสนอข้อเสนอแนะต่อทีมแผนก"></button><p class="cap">ข้อเสนอแนะ เรียงตามลำดับความสำคัญ</p></li>
+        <li><button type="button" data-full="images/cooperative-education/final-presentation/presentation-01.jpg" data-cap="นำเสนอต่อทีมแผนกและเพื่อนนักศึกษา"><img loading="lazy" src="images/cooperative-education/final-presentation/presentation-01.jpg" alt="นำเสนอในห้องประชุม"></button><p class="cap">นำเสนอต่อทีมและเพื่อนนักศึกษา</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="project">
+    <div class="wrap">
+      <h2>โปรเจกต์ UI ตู้ Kiosk</h2>
+      <p>เริ่มจากสังเกตตู้ Kiosk จริงที่ล็อบบี้โรงพยาบาล แล้วลองใช้งานตามขั้นตอนเหมือนผู้ป่วย จากนั้นผมทำเดโม UI ตู้ Kiosk เพื่อแสดงสิ่งที่เสนอให้ปรับปรุง</p>
+      <div class="two">
+        <figure style="margin:0">
+          <button type="button" style="padding:0;border:0;background:none;cursor:zoom-in;width:100%;border-radius:4px;overflow:hidden" data-full="images/cooperative-education/kiosk-project/hospital-kiosk-lobby.jpg" data-cap="ตู้ Kiosk บริการตนเองที่ล็อบบี้โรงพยาบาล จุดเริ่มต้นของการรีวิว">
+            <img loading="lazy" style="width:100%;height:auto;display:block" src="images/cooperative-education/kiosk-project/hospital-kiosk-lobby.jpg" alt="ตู้ Kiosk บริการตนเองเรียงแถวที่ล็อบบี้โรงพยาบาล มีผู้ใช้บริการ">
+          </button>
+          <figcaption>ตู้ Kiosk ที่ล็อบบี้โรงพยาบาล จุดเริ่มต้นของการรีวิว</figcaption>
+        </figure>
+        <figure style="margin:0">
+          <button type="button" style="padding:0;border:0;background:none;cursor:zoom-in;width:100%;border-radius:4px;overflow:hidden" data-full="images/cooperative-education/kiosk-project/kiosk-ui-demo.jpg" data-cap="สาธิตเดโม UI ตู้ Kiosk ให้ทีมดู มีปุ่มขอความช่วยเหลือและปุ่มขยายตัวอักษร">
+            <img loading="lazy" style="width:100%;height:auto;display:block" src="images/cooperative-education/kiosk-project/kiosk-ui-demo.jpg" alt="สาธิตต้นแบบ UI ตู้ Kiosk บนจอห้องประชุม">
+          </button>
+          <figcaption>สาธิตเดโม UI ตู้ Kiosk ให้ทีมดู <a href="Self-Service_Kiosk_UI%20DEMO.html">ลองเล่นเดโมด้วยตัวเอง</a></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="verification">
+    <div class="wrap">
+      <h2>เอกสารยืนยัน</h2>
+      <p>เอกสารที่ยืนยันการฝึกงานและช่วงเวลาที่ฝึก</p>
+      <div class="verify">
+        <button type="button" data-full="images/cooperative-education/verification/intern-badge.jpg" data-cap="บัตรนักศึกษาฝึกงาน โรงพยาบาลแห่งแรกในสังกัดมหาวิทยาลัยการแพทย์เวินโจว"><img loading="lazy" src="images/cooperative-education/verification/intern-badge.jpg" alt="บัตรนักศึกษาฝึกงานแสดงชื่อ สาขา และช่วงเวลาฝึกงาน"></button>
+        <ul>
+          <li><strong>บัตรนักศึกษาฝึกงาน</strong> ออกโดยโรงพยาบาลแห่งแรกในสังกัดมหาวิทยาลัยการแพทย์เวินโจว ระบุช่วงฝึกงาน 21 พฤษภาคม – 30 ตุลาคม 2026</li>
+          <li><a href="certificate.jpg">ใบประกาศนียบัตร</a> ที่ได้รับในพิธีรายงานผลการฝึกงานและงานเลี้ยงส่ง</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Pathompon · สหกิจศึกษา 2026 · เทคโนโลยีสารสนเทศและวิทยาการข้อมูล</div>
+</footer>
+
+<dialog id="lb" aria-label="ดูรูปภาพ">
+  <div class="lb">
+    <div class="lb-img"><img id="lb-img" alt=""></div>
+    <div class="lb-bar">
+      <button type="button" id="lb-prev">ก่อนหน้า</button>
+      <span id="lb-cap"></span>
+      <button type="button" id="lb-next">ถัดไป</button>
+      <button type="button" id="lb-close">ปิด</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  var items=[].slice.call(document.querySelectorAll('button[data-full]'));
+  var dlg=document.getElementById('lb'),img=document.getElementById('lb-img'),cap=document.getElementById('lb-cap');
+  var i=0;
+  function show(n){
+    i=(n+items.length)%items.length;
+    img.src=items[i].dataset.full;
+    img.alt=(items[i].querySelector('img')||{}).alt||'';
+    cap.textContent=items[i].dataset.cap||'';
+  }
+  items.forEach(function(b,n){b.addEventListener('click',function(){show(n);dlg.showModal();});});
+  document.getElementById('lb-prev').onclick=function(){show(i-1)};
+  document.getElementById('lb-next').onclick=function(){show(i+1)};
+  document.getElementById('lb-close').onclick=function(){dlg.close()};
+  dlg.addEventListener('click',function(e){if(e.target===dlg||e.target.classList.contains('lb')||e.target.classList.contains('lb-img'))dlg.close();});
+  dlg.addEventListener('keydown',function(e){
+    if(e.key==='ArrowLeft')show(i-1);
+    if(e.key==='ArrowRight')show(i+1);
+  });
+})();
+</script>
+</body>
+</html>
