@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Self-Service Kiosk</title>
+<style>
+:root{--blue:#4a8fe7;--blue2:#3b7fd8;--ink:#2b3445;--mute:#8a93a6;--orange:#e8a64f;--red:#e2574c;--bg:#e9eefb;box-sizing:border-box}
+html,body{height:100%;margin:0;background:#1d3a78;overflow:hidden;font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#stage{width:1600px;height:900px;flex:none;position:relative;background:linear-gradient(160deg,#f4f6ff,#e6ecfb 60%,#dfe8fa);overflow:hidden;transform-origin:center}
+.abs{position:absolute}
+#clock{right:36px;top:18px;text-align:right;font-weight:700;font-size:26px;line-height:1}
+#clock small{display:block;font-size:12px;font-weight:400;color:var(--mute);margin-top:4px}
+#logo{left:36px;top:22px;font-size:13px;color:#6a7a9b;font-weight:600}
+#logo b{display:inline-block;width:26px;height:26px;border-radius:50%;border:2px solid #6a7a9b;vertical-align:middle;margin-right:8px}
+#foot{left:0;right:0;bottom:0;height:34px;background:linear-gradient(#4a90e8,#2f78d6);color:#e8f1ff;font-size:12px;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+button{font-family:inherit;cursor:pointer}
+.btn{border:2px solid var(--blue);background:#fff;color:var(--blue2);font-weight:700;border-radius:10px;padding:0 20px;height:44px;font-size:16px}
+.btn.f{background:linear-gradient(#5b9cf0,#3f85de);color:#fff;border-color:#3f85de}
+.btn.o{background:linear-gradient(#f0b665,#e39d3f);color:#fff;border-color:#e39d3f}
+.btn.s{height:36px;font-size:14px;padding:0 14px}
+.panel{background:rgba(255,255,255,.72);border-radius:18px;box-shadow:0 4px 18px rgba(80,110,180,.12)}
+.bar{left:370px;right:40px;top:78px;height:54px;display:flex;align-items:center;background:rgba(255,255,255,.8);border-radius:14px;padding:0 18px;font-size:15px;color:var(--mute);gap:10px}
+.bar .crumb{flex:1}.bar .crumb b{color:var(--ink)}
+.timer{color:var(--orange);font-size:14px}
+.timer:before{content:"!";display:inline-block;width:15px;height:15px;line-height:15px;text-align:center;border-radius:50%;background:var(--orange);color:#fff;font-size:11px;margin-right:5px;font-weight:700}
+.side{left:60px;top:150px;width:270px;height:620px;text-align:center;padding-top:34px}
+.avatar{width:84px;height:84px;border-radius:50%;margin:0 auto 10px;background:radial-gradient(circle at 50% 38%,#33405c 0 22%,transparent 23%),radial-gradient(ellipse at 50% 100%,#4a8fe7 0 40%,#fff 41%);border:3px solid #dce6fa}
+.side .nm{font-weight:700;font-size:19px}.side .inf{font-size:13px;color:var(--mute);margin:6px 0}
+.side .btn{display:block;width:200px;margin:12px auto 0;height:40px}
+.main{left:370px;right:40px;top:150px;height:620px;padding:24px 34px;overflow:hidden}
+.ttl{text-align:center;font-size:15px;color:#586079;margin-bottom:22px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:22px 26px}
+.tile{position:relative;height:150px;background:#fff;border:0;border-radius:16px;text-align:left;padding:34px 36px;box-shadow:0 2px 10px rgba(80,110,180,.1)}
+.tile h3{margin:0;font-size:23px;font-weight:700}.tile span{font-size:14px;color:var(--mute)}
+.tile i{position:absolute;right:34px;top:38px;width:76px;height:76px;border-radius:20px;background:linear-gradient(135deg,#cfe0fb,#8fb7f2);display:grid;place-items:center;font-style:normal;font-size:34px}
+.empty{text-align:center;margin-top:150px;color:#8a93a6;font-size:20px}.empty div{font-size:70px;opacity:.5}
+#toast{left:50%;top:48%;transform:translate(-50%,-50%);background:rgba(50,55,70,.88);color:#fff;padding:10px 20px;border-radius:8px;font-size:16px;display:none;z-index:9}
+#modal{inset:0;background:rgba(40,50,80,.35);display:none;align-items:center;justify-content:center;z-index:8}
+#modal .box{width:540px;background:rgba(255,255,255,.96);border-radius:22px;padding:30px 34px 18px;text-align:center}
+#modal h4{margin:0 0 14px;font-size:21px}#modal p{text-align:left;line-height:1.6;font-size:16px;color:#4a5368;margin:0 0 14px}
+#modal button{border:0;background:none;color:var(--blue2);font-size:19px;padding:10px 30px}
+.cats{left:60px;top:150px;width:240px;height:620px;padding:12px 0;overflow:auto}
+.cat{display:block;width:100%;text-align:left;border:0;background:none;padding:14px 26px;font-size:16px;color:#5a6479}
+.cat.on{background:var(--blue);color:#fff;border-radius:6px;margin:0 6px;width:calc(100% - 12px)}
+.chips{display:flex;flex-wrap:wrap;gap:14px}
+.chip{border:0;background:#fff;border-radius:8px;padding:12px 18px;font-size:16px;font-weight:600;width:200px;min-height:50px}
+.dates{display:flex;gap:6px;overflow:hidden}.dt{flex:none;padding:6px 10px;font-size:13px;text-align:center;color:#5a6479;border-radius:4px}.dt.on{background:var(--blue);color:#fff}
+.dr{display:grid;grid-template-columns:1fr 1fr;gap:20px 40px;margin-top:20px}
+.doc{background:#fff;border:0;border-radius:12px;padding:16px 20px;text-align:left;font-size:14px;color:#5a6479;line-height:1.7}.doc .n{font-size:19px;font-weight:700;color:var(--ink)}.doc .fee{float:right;color:var(--red);font-size:22px;font-weight:700}.tag{border:1px solid var(--orange);color:var(--orange);font-size:12px;padding:1px 6px;border-radius:4px}
+.row{display:flex;align-items:center;gap:18px;padding:20px 26px;background:#fff;border-radius:12px;margin-bottom:14px;font-size:20px;border:0;width:100%;text-align:left}
+.flow div{padding:11px 0;font-size:17px;color:#7c86a0}.flow .on{color:var(--blue2);font-weight:700}
+#modal .btn{border:2px solid var(--blue);background:#fff;color:var(--blue2);font-size:17px;padding:0 20px}#modal .btn.f{background:linear-gradient(#5b9cf0,#3f85de);color:#fff}
+#tg{position:fixed;left:10px;bottom:10px;z-index:20;font:12px/1.5 Arial,sans-serif;background:#fff;border-radius:8px;box-shadow:0 2px 10px #0005;max-width:370px;max-height:70vh;overflow:auto;padding:6px 12px;color:#2b3445}#tg summary{cursor:pointer;font-weight:700}#tg b{color:#3b7fd8}#tg ul{margin:6px 0;padding-left:16px}
+#stage.big{--mute:#3d4a5e;--ink:#0f1a2a}
+.big .btn{height:auto;min-height:56px;padding:8px 18px;line-height:1.2}
+.big .main{overflow:auto}.big .dates{overflow-x:auto}.big .tile{height:170px}
+#clock{right:300px}
+#stage.zh{font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC","Segoe UI",Arial,sans-serif}
+</style></head><body>
+<div id="wrap"><div id="stage"></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const st=$('#stage');
+let scr='login',hist=[],left=60,sel={},cat=0,tmr;
+let USER={type:'card'};const idLine=()=>USER.type==='passport'?'Passport: '+USER.mask:'Phone: 173******74';
+const tr=`<div class="abs" id="logo"><b></b>Wenzhou Medical University Hospital</div><div class="abs" id="clock"></div><div class="abs" id="foot"><span>Terminal ID: 221T086 &nbsp; Version: 5.0.7281H2 &nbsp; Bank: Bohai Bank &nbsp; Cash top-up: Supported &nbsp; Repair hotline: 15157759976</span><span>Technical support: Zhejiang Health Information Technology</span></div><div id="toast" class="abs"></div><div id="modal" class="abs"><div class="box"></div></div>`;
+const menus={
+ inpatient:['Outpatient Balance to Inpatient|💳|toast:No inpatient information','Print Discharge List|🖨|empty:Discharge List'],
+ topup:['Outpatient Top-up|👛|notice','Outpatient Refund|💱|refund','Bank Card Refund|💳|bank'],
+ reports:['Lab Report|🔬|empty:Lab Report','Medical Record Print|📋|empty:Outpatient Records','Pathology Print|⚗|empty:Pathology Print','PET-CT Report|📄|empty:PET-CT Report'],
+ booking:['Book Appointment|📅|dept','Appointment Check-in|📅|toast:No appointments to check in','Cancel Appointment|❌|toast:No appointments to cancel','Retrieve Queue Number|📅|toast:No queue number found'],
+};
+const crumbs={inpatient:'Level 2 Menu',topup:'Level 2 Menu',reports:'Print Reports',booking:'Level 2 Menu'};
+const depts=[['Geriatric Joint Clinic',['Geriatric Joint Clinic','Geriatric Insomnia','Geriatric Mood Disorder','Geriatric Medication Consult']],
+['TCM Department',['TCM Clinic','Osteoporosis','TCM Gynecology','TCM Dermatology','TCM Oncology','Integrative Fertility Clinic','Integrative Breast Clinic','TCM Thrombocytopenia','Integrative Rehabilitation']],
+['Liver Tumor Center',['Liver Tumor Clinic','Liver Tumor Follow-up']],
+['Team Appointment',['Jiang Expert Team Clinic','Wang Expert Team Clinic','Wu Expert Team Clinic','Yu & Chen Expert Team','Gao Expert Team Clinic','Xie Expert Team Clinic','Han Expert Team Clinic','Gu Expert Team Clinic','Xia Expert Team Clinic','Zhang Expert Team Clinic','Du Expert Team Clinic','Lin Expert Team Clinic','Chen Expert Team Clinic','Wu Expert Team Clinic','Wang Ying Expert Team']],
+['Pain Medicine Center',['Pain Clinic','Headache Clinic','Trigeminal Neuralgia','Ankylosing Spondylitis','Gout Clinic','Joint Pain','Herpes Zoster Pain','Neck-Shoulder-Back Pain','Acupuncture Pain Clinic','Pain Department']],
+['Sleep Medicine Center',['Sleep Medicine Center']],
+['Weight Management Center',['Weight Management Center']],
+['Aesthetic Medicine',['Laser Injection Aesthetics','Spot Removal','Aesthetic Consultation','Fat Reduction','Facial Anti-aging Injection']],
+['Sports Medicine Center',['Sports Medicine (Arthroscopy) Clinic']],
+['Memory Clinic',["Alzheimer's (Geriatric Dementia)"]],
+['Health Management',['Lifestyle Management','Gut Microbiome Nutrition','Multidisciplinary Health','Post-checkup Consult']],
+['Internal Medicine',['Infectious Disease','Neurology','General Medicine','Gastroenterology','Geriatrics','Cardiology','Psychiatry','Nephrology','Respiratory & Critical Care','Hematology','Rheumatology & Immunology','Endocrinology','Nuclear Medicine','ICU Teaching Clinic','AD Diagnosis Center']],
+['Surgery',['Wound Repair','Gastrointestinal Surgery','Colorectal Surgery','Vascular Surgery','Urology','Burn & Trauma Center','Trauma Surgery (Emergency)','Hepatobiliary Surgery','Urology (Transplant)','Thoracic Surgery','Neurosurgery','Breast Surgery','Thyroid Surgery','Hernia & Abdominal Wall','Cardiac Surgery']],
+['Orthopedics',['Ortho – Trauma','Ortho – Joint','Ortho – Spine','Ortho – Hand & Nerve','Ortho Teaching Clinic','Sports Medicine (Arthroscopy)','Foot & Ankle Clinic']]];
+function clock(){const d=new Date(),h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0');const c=$('#clock');if(c)c.innerHTML=`${h>12?h-12:h}:${m} ${h<12?'AM':'PM'}<small>${d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',weekday:'short'})}</small>`}
+function bar(crumb,nohome){return `<div class="abs bar"><div class="crumb">⌂ Home &nbsp;›&nbsp; <b>${crumb}</b></div><span class="timer"><i class="t">${left}</i>s to auto logout</span><button class="btn s" onclick="go('home',1)">⌂ Home</button><button class="btn s" onclick="back()">↩ Back</button><button class="btn s o" onclick="go('login',1)">⏻ End Service</button></div>`}
+function side(){return `<div class="abs panel side"><div class="avatar"></div><div class="nm">P*******n</div><div class="inf">ID No.:<br>${idLine()}</div><button class="btn" onclick="go('center')">👤 Personal Center</button><button class="btn" onclick="go('reports')">Print Reports</button></div>`}
+function menuPage(k){const t=menus[k].map(m=>{const[a,i,act]=m.split('|');return `<button class="tile" onclick="act('${act}')"><h3>${a}</h3><span>Tap to select ›</span><i>${i}</i></button>`}).join('');return side()+bar(crumbs[k]+' › Select Menu')+`<div class="abs panel main"><div class="ttl">— Select Menu —</div><div class="tiles">${t}</div></div>`}
+function emptyPage(t){return side()+bar('Print › '+t)+`<div class="abs panel main"><div class="ttl">— ${t} —</div><div class="empty"><div>🗒</div>No data yet...</div></div>`}
+const S={
+login:()=>`<div class="abs panel" style="left:150px;top:200px;width:560px;height:450px;background:linear-gradient(#a9cdf3,#8dbbea);display:grid;place-items:center"><div style="width:200px;height:150px;background:#3c4350;border-radius:10px;display:grid;place-items:center"><div style="width:150px;height:90px;background:#f1f3f6;border-radius:4px;transform:rotate(-8deg)"></div></div></div>
+<button class="abs panel" style="left:740px;top:190px;width:700px;height:220px;border:0;display:flex;align-items:center;justify-content:center;gap:24px;font-size:36px;font-weight:700;color:#444" onclick="go('home',1)"><span style="width:84px;height:84px;border-radius:20px;background:linear-gradient(135deg,#7db2f5,#4a8fe7);display:grid;place-items:center;font-size:34px;color:#fff">▣</span>Medical Insurance e-Certificate<b style="position:absolute;right:30px;top:-12px;background:#e2574c;color:#fff;font-size:15px;padding:6px 16px;border-radius:14px 14px 14px 0">Recommended</b></button>
+<button class="abs" style="left:960px;top:440px;width:200px;border:0;background:none;font-size:20px;font-weight:700" onclick="go('home',1)"><div style="height:70px;background:linear-gradient(#3a6fb8,#5b8fd4);border-radius:6px;margin-bottom:10px"></div>Social Security Card</button>
+<button class="abs" style="left:1180px;top:440px;width:210px;border:0;background:none;font-size:20px;font-weight:700" onclick="go('home',1)"><div style="height:70px;background:linear-gradient(#3b9a6a,#8cc2a2);border-radius:6px;margin-bottom:10px"></div>Hospital Visit Card</button>
+<button class="abs" style="left:740px;top:440px;width:200px;border:0;background:none;font-size:20px;font-weight:700" onclick="passportForm()"><div style="height:70px;background:linear-gradient(#7b2d3b,#b3566a);border-radius:6px;margin-bottom:10px;display:grid;place-items:center;color:#fff;font-size:15px;letter-spacing:3px">PASSPORT</div>Passport (Foreign Visitors)</button>
+<button class="abs btn f" style="left:1170px;top:720px;width:150px;height:56px;font-size:20px" onclick="toast('Please scan or insert your card')">Public Services</button><button class="abs btn f" style="left:1340px;top:720px;width:110px;height:56px;font-size:20px" onclick="toast('No card inserted')">Eject Card</button>`,
+home:()=>`<div class="abs" style="left:300px;top:90px;display:flex;align-items:center;gap:14px;right:40px;justify-content:flex-end;font-size:22px;font-weight:700"><span class="timer" style="font-weight:400">${left}s to auto logout</span>Your visit information</div>
+<div class="abs panel" style="left:130px;top:150px;width:1230px;height:620px;padding:24px 36px"><div style="display:flex;gap:16px;align-items:center"><div class="avatar" style="width:56px;height:56px;margin:0"></div><div><b style="font-size:20px">P*******n</b><div style="font-size:13px;color:var(--mute)">Balance <span style="color:var(--orange)">¥0.00</span></div></div><div style="flex:1"></div><button class="btn f" style="width:150px" onclick="go('inpatient')">Inpatient</button><button class="btn f" style="width:150px" onclick="go('topup')">Top-up / Refund</button><button class="btn f" style="width:150px" onclick="go('reports')">Print Reports</button><button class="btn f" style="width:150px" onclick="go('more')">More</button></div>
+<hr style="border:0;border-top:1px solid #dfe6f5;margin:20px 0 10px"><div style="display:flex"><div class="flow" style="flex:1"><div class="on">◉ Visit process</div><div class="on">◉ Book Appointment</div><div>○ Appointment Check-in</div><div>○ Outpatient Payment</div><div>○ Exam Check-in</div><div>○ Report Printing</div><div>○ Completed</div></div>
+<div style="width:700px;padding-top:40px"><div style="display:flex;gap:12px;justify-content:flex-end"><button class="btn" onclick="toast('No receipt to reprint')">Reprint Appointment Slip</button></div><div style="display:flex;gap:12px;margin-top:12px"><div style="flex:1;height:44px;border:1px solid #cfd6e6;border-radius:8px;background:#f4f6fb;color:#a3abbd;padding:12px 14px;box-sizing:border-box;font-size:14px">No appointments yet — tap Book Appointment</div><button class="btn f" style="width:140px" onclick="go('dept')">Book Appointment</button><button class="btn" style="width:150px;line-height:1.1;font-size:14px" onclick="toast('Visit your phone app to view records')">View Records on Phone</button></div><div style="text-align:right;margin-top:150px"><button class="btn" onclick="toast('No payment slip to reprint')">Reprint Payment Slip</button></div></div></div></div>
+<button class="abs btn f" style="right:20px;top:420px;width:70px;border-radius:50%;height:70px;font-size:13px" onclick="back()">↩<br>Back</button><button class="abs btn f" style="right:20px;top:510px;width:70px;border-radius:50%;height:70px;font-size:13px" onclick="go('login',1)">⏻<br>Exit</button>`,
+more:()=>`<button class="abs btn f" style="right:20px;top:420px;width:70px;height:70px;border-radius:50%;font-size:13px" onclick="back()">↩<br>Back</button><button class="abs btn f" style="right:20px;top:510px;width:70px;height:70px;border-radius:50%;font-size:13px" onclick="go('login',1)">⏻<br>Exit</button><div class="abs timer" style="right:110px;top:100px">${left}s to auto logout</div>
+<div class="abs panel" style="left:70px;top:210px;width:380px;height:520px;text-align:center;padding-top:70px;box-sizing:border-box"><div class="avatar"></div><b style="font-size:20px">P*******n</b><div class="inf" style="font-size:13px;color:var(--mute);margin:8px 0">ID No.:<br>${idLine()}</div><button class="btn" onclick="go('center')">👤 Personal Center</button></div>
+<div class="abs tiles" style="left:480px;top:180px;width:960px;grid-template-columns:1fr 1fr;grid-auto-rows:150px;gap:16px"><button class="tile" style="grid-row:span 2;height:316px" onclick="go('booking')"><h3>Appointment / Registration</h3><span>Tap to select ›</span><i style="top:190px">🧰</i></button><button class="tile" onclick="go('booking')"><h3>Exam Services</h3><span>Appointment / Check-in ›</span><i>📋</i></button><button class="tile" onclick="go('topup')"><h3>Top-up / Refund</h3><span>Tap to select ›</span><i>👛</i></button><button class="tile" style="height:150px" onclick="toast('No unpaid bills')"><h3>Outpatient Payment</h3><span>Tap to select ›</span><i>¥</i></button><button class="tile" onclick="go('center')"><h3>Information Query</h3><span>Tap to select ›</span><i>🔍</i></button></div>`,
+dept:()=>{const d=depts[cat];return bar('Book Appointment › Department List').replace('class="abs bar"','class="abs bar" style="left:60px"').replace('<button class="btn s" onclick="go(\'home\'',`<button class="btn s f" onclick="toast('Doctor schedule search is not available in this demo')">Search by Doctor Schedule</button><button class="btn s" onclick="go('home'`)+`<div class="abs panel cats">${depts.map((x,i)=>`<button class="cat ${i==cat?'on':''}" onclick="cat=${i};render()">${x[0]}</button>`).join('')}</div><div class="abs panel main" style="left:330px"><div class="ttl">— Department List —</div><div class="chips">${d[1].map(n=>`<button class="chip" onclick="pick('${n.replace(/'/g,"\\'")}')">${n}</button>`).join('')}</div></div>`},
+doctors:()=>{const ds=['06 Oct|Tue','07 Oct|Wed','08 Oct|Thu','09 Oct|Fri','10 Oct|Sat','11 Oct|Sun','12 Oct|Mon','13 Oct|Tue','14 Oct|Wed','15 Oct|Thu','16 Oct|Fri','17 Oct|Sat','18 Oct|Sun'];return bar('Book Appointment › Doctor List').replace('class="abs bar"','class="abs bar" style="left:60px"')+`<div class="abs panel main" style="left:60px"><div class="ttl">— Doctor List —</div><div class="dates">${ds.map((x,i)=>`<div class="dt ${i?'':'on'}">${x.split('|')[0]}<br>${x.split('|')[1]}</div>`).join('')}</div><div style="display:flex;justify-content:space-around;margin:22px 0 4px;color:#6a7488;font-size:17px"><span>South Baixiang Campus ▾</span><span>All titles ▾</span><span>All specialties ▾</span><span>All day ▾</span></div><div class="dr"><button class="doc" onclick="modal('notice2')"><span class="fee">¥100.00</span><span class="n">Dr. Li Yongji</span> <span class="tag">Chief Physician</span> (PM)<br>South Baixiang Campus &nbsp; ${sel.dept} &nbsp; Remaining: 2<br>Room: Bldg 3, Floor 2, Zone P, Room 4</button><button class="doc" onclick="toast('No slots remaining')"><span class="fee">¥100.00</span><span class="n">Dr. Gong Xiaohua</span> <span class="tag">Chief Physician</span> (PM)<br>South Baixiang Campus &nbsp; ${sel.dept} &nbsp; Remaining: 0<br>Room: Bldg 3, Floor 2, Zone P, Room 1</button></div></div>`},
+slots:()=>bar('Book Appointment › Time Slots').replace('class="abs bar"','class="abs bar" style="left:60px"')+`<div class="abs panel main" style="left:60px"><div class="ttl">— Time Slots —</div><div style="display:flex;gap:20px;font-weight:700;font-style:italic"><button class="chip" style="width:230px" onclick="go('confirm')"><span style="background:var(--blue);color:#fff;padding:2px 6px;border-radius:3px;font-size:12px">23</span> 15:15-15:30</button><button class="chip" style="width:230px" onclick="go('confirm')"><span style="background:var(--blue);color:#fff;padding:2px 6px;border-radius:3px;font-size:12px">24</span> 15:30-15:45</button></div></div>`,
+confirm:()=>bar('Book Appointment › Confirm Details').replace('class="abs bar"','class="abs bar" style="left:60px"')+`<div class="abs panel main" style="left:60px"><div class="ttl">— Confirm Details —</div><div style="display:flex;gap:16px;align-items:center"><div class="avatar" style="width:56px;height:56px;margin:0"></div><div><b style="font-size:22px">Dr. Li Yongji</b> <span class="tag">Chief Physician</span><div style="font-size:13px;color:var(--mute)">${sel.dept}</div></div><div style="flex:1"></div><span style="color:var(--mute)">Registration fee:</span><b style="color:var(--red);font-size:28px">¥100.00</b></div><div style="display:flex;gap:30px;margin:26px 0;border-top:1px solid #dfe6f5;padding-top:22px"><div style="text-align:center"><b style="font-size:40px;font-style:italic">24</b><div style="font-size:12px;color:var(--mute)">Queue No.</div></div><div style="line-height:1.9;font-size:15px;color:#5a6479">Patient: P*******n &nbsp; ID No.:<br>Booked on: 2026-10-06 15:40:20<br>Visit time: <b style="color:var(--red)">15:30-15:45</b></div></div><div style="font-size:13px;color:var(--mute);line-height:1.7">Reminder<br>1. Clinic hours: 08:00-16:30<br>2. Please check in at the triage desk of your clinic area on arrival.</div><div style="text-align:center;margin-top:150px"><button class="btn" style="width:240px" onclick="go('pay')">Confirm Appointment</button></div></div>`,
+pay:()=>side()+bar('Top-up › Select Payment Method')+`<div class="abs panel main"><div class="ttl">— Select Payment Method —</div><b style="font-size:19px">Payment order</b><div style="color:var(--mute);margin:8px 0">Description: appointment check-in top-up ¥100</div><div>Order amount: <b style="color:var(--red);font-size:24px">¥100</b></div><div class="tiles" style="margin-top:30px"><button class="tile" style="height:110px;padding:34px 120px 0 90px" onclick="go('qr')"><h3>Pay by QR Code</h3><i style="left:20px;right:auto;top:20px;width:64px;height:64px">▣</i></button><button class="tile" style="height:110px;padding:34px 120px 0 90px" onclick="go('fail')"><h3>Bank Card</h3><i style="left:20px;right:auto;top:20px;width:64px;height:64px">💳</i></button><button class="tile" style="height:110px;padding:34px 120px 0 90px" onclick="go('fail')"><h3>Cash</h3><i style="left:20px;right:auto;top:20px;width:64px;height:64px">💵</i></button></div></div>`,
+qr:()=>side()+bar('Top-up › Aggregated Payment')+`<div class="abs panel main"><div class="ttl">— Aggregated Payment —</div><div style="display:flex"><div style="flex:1"><b style="font-size:19px">Payment order</b><div style="color:var(--mute);margin:8px 0">Description: appointment check-in top-up ¥100</div><div>Order amount: <b style="color:var(--red);font-size:22px">100.00</b></div></div><div style="width:520px;height:340px;border-radius:12px;background:linear-gradient(#bcd6f3,#8fb9ea);display:grid;place-items:center"><div style="width:130px;height:230px;background:#fff;border:6px solid #333;border-radius:20px;display:grid;place-items:center;font-size:56px">▦</div></div></div><div style="text-align:right;color:#6a7488;margin-right:10px;margin-top:12px">Open Alipay or WeChat and align the payment code with the scan area</div></div>`,
+fail:()=>{setTimeout(()=>{if(scr==='fail')go('home',1)},8000);return side()+bar('Top-up › Top-up Result')+`<div class="abs panel main"><div class="ttl">— Top-up Result —</div><div class="empty" style="margin-top:60px"><div>🤖</div><span style="color:var(--red)">Outpatient top-up failed</span><br><small style="font-size:14px">Card insertion cancelled by user</small></div><button class="btn" style="display:block;width:100%;margin-top:70px" onclick="go('home',1)">Return to Home (8s)</button></div>`},
+center:()=>bar('Personal Center › Menu').replace('class="abs bar"','class="abs bar" style="left:230px;right:230px"')+`<div class="abs panel main" style="left:230px;right:230px"><div style="display:flex;align-items:center;gap:20px;padding:10px 40px 20px;border-bottom:1px solid #e1e7f4"><div class="avatar" style="margin:0"></div><div><b style="font-size:19px">P*******n</b> &nbsp; Male &nbsp; 21 yrs<div style="font-size:14px;color:var(--mute);margin-top:6px">Date of birth: 2005-01-13<br>ID No.:</div></div><div style="flex:1"></div><div style="text-align:center"><b style="font-size:24px;color:var(--red)">0.00</b><div style="font-size:13px;color:var(--mute)">Hospital balance (¥)</div><button class="btn s" style="margin-top:6px" onclick="toast('Patient details are not available in this demo')">Patient Details</button></div></div><div style="margin-top:14px">${['💳 Insurance Spending Details','🕒 Appointment Records','💳 Payment Records','💳 Top-up / Refund Records','💳 Wenzhou Medical Records'].map(x=>`<button class="row" onclick="go('empty:'+this.dataset.t)" data-t="${x.slice(3)}" style="padding:14px 26px;font-size:19px;margin-bottom:8px">${x}<span style="flex:1"></span>›</button>`).join('')}</div></div>`
+};
+function render(){clearTimeout(tmr);let h;if(scr.startsWith('empty:'))h=emptyPage(scr.slice(6));else if(menus[scr])h=menuPage(scr);else h=S[scr]();st.innerHTML=tr+h;clock()}
+function go(s,reset){if(reset)hist=[];else hist.push(scr);scr=s;left=60;render()}
+function back(){scr=hist.pop()||'home';left=60;render()}
+function pick(n){sel.dept=n;go('doctors')}
+function act(a){const[k,v]=[a.split(':')[0],a.slice(a.indexOf(':')+1)];if(k==='toast')toast(v);else if(k==='empty')go('empty:'+v);else if(k==='notice')modal('notice');else if(k==='refund'){go('empty:Refund');toast('Unable to get the patient card binding')}else if(k==='bank'){go('empty:Bank Card Refund');toast('Your refundable balance is 0')}else go(k)}
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2200)}
+function modal(k){const m=$('#modal'),b=m.firstElementChild;b.innerHTML=k==='notice'?`<h4>This visit card does not meet self-service top-up requirements</h4><p>Under the national notice on regulating prepayment management in public hospitals, outpatient prepayment has stopped since 31 Mar 2025. Emergency patients may top up at a staff counter or kiosk in these cases:<br>1. Emergency visits;<br>2. Fees prepaid when booking an emergency appointment;<br>3. Funds prepaid by an organization for staff checkups;<br>4. Funds prepaid before day/outpatient surgery.</p><button onclick="document.querySelector('#modal').style.display='none'">OK</button>`:`<h4>Reminder</h4><p>A team appointment is a multidisciplinary clinic. Doctors in the team see patients in rotation, and the treatment plan is reviewed by the team's core experts to keep care consistent.</p><button onclick="document.querySelector('#modal').style.display='none';go('slots')">OK</button>`;m.style.display='flex'}
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);st.style.transform=`scale(${s})`}
+addEventListener('resize',fit);fit();
+setInterval(()=>{clock();if(scr==='login')return;left--;document.querySelectorAll('.timer').forEach(e=>{const i=e.querySelector('.t');if(i)i.textContent=left;else e.textContent=left+'s to auto logout'});if(left<=0)go('login',1)},1000);
+/* ===== Testing layer: state, validation, end-to-end flows ===== */
+const DB={bal:0,appts:[],tx:[]};let PAY={kind:'book',amt:100,desc:'registration fee ¥100'},tries=3;
+const pad=n=>String(n).padStart(2,'0'),nowT=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const bar2=c=>bar(c).replace('class="abs bar"','class="abs bar" style="left:60px"');
+function dlg(h){const m=$('#modal');m.firstElementChild.innerHTML=h;m.style.display='flex'}
+function x(){$('#modal').style.display='none'}
+function F(title,fields,check,done,okTxt,sub){
+ dlg(`<h4>${title}</h4>${sub?`<p>${sub}</p>`:''}${fields.map(f=>`<div style="text-align:left;margin-bottom:10px"><label style="font-size:14px;color:#586079">${f[1]}</label><input id="f_${f[0]}" placeholder="${f[2]||''}" ${f[3]||''} style="display:block;width:100%;box-sizing:border-box;height:46px;font-size:18px;padding:0 12px;border:2px solid #cfd6e6;border-radius:8px;margin-top:4px"><div id="e_${f[0]}" style="color:#e2574c;font-size:13px;min-height:17px"></div></div>`).join('')}<div style="display:flex;gap:14px;margin-top:6px"><button class="btn" style="flex:1" onclick="x()">Cancel</button><button class="btn f" style="flex:1" id="okb">${okTxt||'Submit'}</button></div>`);
+ $('#okb').onclick=()=>{const v={};fields.forEach(f=>v[f[0]]=$('#f_'+f[0]).value.trim());const er=check(v)||{};fields.forEach(f=>{$('#e_'+f[0]).textContent=er[f[0]]||'';$('#f_'+f[0]).style.borderColor=er[f[0]]?'#e2574c':'#cfd6e6'});if(!Object.keys(er).length)done(v)}}
+/* login */
+const L0=S.login;S.login=()=>L0().replace(/onclick="go\('home',1\)"/g,'onclick="loginForm(this)"');
+function loginForm(b){const t=b.textContent.replace('Recommended','').replace('▣','').trim();
+ F(t,[['c','Card number','10-digit number','maxlength="12" inputmode="numeric"']],v=>{const e={};if(!v.c)e.c='Card number is required.';else if(!/^\d+$/.test(v.c))e.c='Digits only. Letters and symbols are not allowed.';else if(v.c.length!==10)e.c='Card number must be exactly 10 digits.';else if(v.c==='1111111111')e.c='This card is frozen. Please visit the service desk.';else if(v.c!=='2005011300')e.c='Card not found. Check the number and try again.';return e},()=>{x();USER={type:'card'};go('home',1)},'Log in','Demo card: 2005011300')}
+function passportForm(){
+ F('Passport (Foreign Visitors)',[['n','Passport number','e.g. AA1234567','maxlength="9" autocapitalize="characters"'],['b','Date of birth','YYYY-MM-DD','maxlength="10" inputmode="numeric"']],v=>{const e={},n=v.n.toUpperCase();
+  if(!n)e.n='Passport number is required.';else if(!/^[A-Z0-9]{6,9}$/.test(n))e.n='Use 6–9 letters and digits only. No spaces or symbols.';else if(n!=='AA1234567')e.n='Passport not found. Check the number and try again.';
+  if(!v.b)e.b='Date of birth is required.';else if(!/^\d{4}-\d{2}-\d{2}$/.test(v.b)||isNaN(new Date(v.b)))e.b='Enter the date as YYYY-MM-DD.';else if(new Date(v.b)>new Date())e.b='Date of birth cannot be in the future.';else if(!e.n&&v.b!=='1990-05-20')e.b='Date of birth does not match our record.';
+  return e},v=>{const n=v.n.toUpperCase();USER={type:'passport',mask:n.slice(0,2)+'*'.repeat(n.length-4)+n.slice(-2)};x();go('home',1)},'Log in','Demo passport: AA1234567 · DOB 1990-05-20')}
+/* home / center with live data */
+const H0=S.home;S.home=()=>{const a=DB.appts.filter(a=>a.st==='Booked').pop();return H0().replace('¥0.00','¥'+DB.bal.toFixed(2)).replace('No appointments yet — tap Book Appointment',a?`Next: ${a.name}, 2026-10-${pad(a.day)} ${a.time}, Queue ${a.no}`:'No appointments yet — tap Book Appointment')};
+const C0=S.center;S.center=()=>C0().replace('>0.00</b>','>'+DB.bal.toFixed(2)+'</b>');
+const _go=go;go=function(s,r){if(s==='empty:Appointment Records')s='appts';if(/^empty:(Top-up \/ Refund|Payment) Records$/.test(s))s='txns';_go(s,r)};
+menus.booking[1]='Appointment Check-in|📅|appts';menus.booking[2]='Cancel Appointment|❌|appts';
+const _act=act;act=function(a){if(a==='notice')return topupForm();if((a==='refund'||a==='bank')&&DB.bal>0)return refundForm(a);_act(a)};
+function topupForm(){F('Outpatient Top-up',[['a','Top-up amount (¥)','10 – 5000','inputmode="numeric"']],v=>{const e={},n=+v.a;if(!v.a)e.a='Enter a top-up amount.';else if(!/^\d+$/.test(v.a))e.a='Enter a whole number. No decimals or symbols.';else if(n<10)e.a='Minimum top-up is ¥10.';else if(n>5000)e.a='Maximum single top-up is ¥5,000.';else if(n%10)e.a='Amount must be a multiple of 10.';else if(DB.bal+n>10000)e.a='Balance cannot exceed ¥10,000.';return e},v=>{PAY={kind:'topup',amt:+v.a,desc:'outpatient top-up ¥'+v.a};x();go('pay')},'Continue','Prepayment is limited to cases listed in the hospital notice (demo).')}
+function refundForm(a){F(a==='bank'?'Bank Card Refund':'Outpatient Refund',[['a','Refund amount (¥)','Max ¥'+DB.bal.toFixed(2),'inputmode="decimal"']],v=>{const e={};if(!v.a)e.a='Enter a refund amount.';else if(!/^\d+(\.\d{1,2})?$/.test(v.a)||+v.a<=0)e.a='Enter a positive amount (max 2 decimals).';else if(+v.a>DB.bal)e.a='Refund exceeds balance (¥'+DB.bal.toFixed(2)+').';return e},v=>{DB.bal-=+v.a;DB.tx.push(['Refund',-v.a,nowT()]);x();go('home',1);toast('Refund of ¥'+v.a+' submitted.')},'Refund')}
+/* booking */
+S.doctors=()=>{const W=['Tue','Wed','Thu','Fri','Sat','Sun','Mon'],di=sel.di||0,sun=W[di%7]==='Sun',rem=2-DB.appts.filter(a=>a.st!=='Cancelled'&&a.day===6+di).length;
+ const dc=(n,r,rm)=>`<button class="doc" onclick="chooseDoc('${r}')"><span class="fee">¥100.00</span><span class="n">${n}</span> <span class="tag">Chief Physician</span> (PM)<br>South Baixiang Campus &nbsp; ${sel.dept} &nbsp; Remaining: ${rm}<br>Room: Bldg 3, Floor 2, Zone P, Room ${r==='Li'?4:1}</button>`;
+ return bar2('Book Appointment › Doctor List')+`<div class="abs panel main" style="left:60px"><div class="ttl">— Doctor List —</div><div class="dates">${W.concat(W).slice(0,13).map((w,i)=>`<div class="dt ${i==di?'on':''}" style="cursor:pointer" onclick="sel.di=${i};render()">${pad(6+i)} Oct<br>${w}</div>`).join('')}</div>${sun?'<div class="empty" style="margin-top:100px"><div>📅</div>No doctors scheduled on this date.</div>':`<div class="dr">${dc('Dr. Li Yongji','Li',rem)}${dc('Dr. Gong Xiaohua','Gong',0)}</div>`}</div>`};
+function chooseDoc(r){if(r==='Gong')return toast('No slots remaining for this doctor on this date.');const d=6+(sel.di||0);if(DB.appts.some(a=>a.st!=='Cancelled'&&a.day===d))return toast('You already have an appointment on this date.');modal('notice2')}
+function pick(n){sel.dept=n;sel.di=0;go('doctors')}
+S.slots=()=>bar2('Book Appointment › Time Slots')+`<div class="abs panel main" style="left:60px"><div class="ttl">— Time Slots —</div><div style="display:flex;gap:20px;font-weight:700">${[['15:15-15:30',23],['15:30-15:45',24]].map(s=>{const t=DB.appts.some(a=>a.st!=='Cancelled'&&a.day===6+sel.di&&a.time===s[0]);return `<button class="chip" style="width:260px;${t?'opacity:.45':''}" onclick="${t?`toast('This slot is already taken.')`:`sel.time='${s[0]}';sel.no=${s[1]};go('confirm')`}"><span style="background:var(--blue);color:#fff;padding:2px 6px;border-radius:3px;font-size:12px">${s[1]}</span> ${s[0]}${t?' (taken)':''}</button>`}).join('')}</div></div>`;
+const K0=S.confirm;S.confirm=()=>K0().replace('>24</b>','>'+sel.no+'</b>').replace('2026-10-06 15:40:20','2026-10-'+pad(6+sel.di)).replace('15:30-15:45</b>',sel.time+'</b>').replace('onclick="go(\'pay\')"','onclick="confirmBook()"');
+function confirmBook(){PAY={kind:'book',amt:100,desc:'registration fee ¥100'};go('pay')}
+/* payment */
+const P0=S.pay;S.pay=()=>P0().replace('appointment check-in top-up ¥100',PAY.desc).replace('¥100</b>','¥'+PAY.amt+'</b>').replace('onclick="go(\'fail\')"','onclick="bankPay()"').replace('onclick="go(\'fail\')"','onclick="cashPay()"').replace('<button class="tile" style="height:110px;padding:34px 120px 0 90px" onclick="cashPay()">',PAY.kind==='book'?`<button class="tile" style="height:110px;padding:34px 120px 0 90px" onclick="balPay()"><h3>Hospital Balance</h3><i style="left:20px;right:auto;top:20px;width:64px;height:64px">👛</i></button><button class="tile" style="height:110px;padding:34px 120px 0 90px" onclick="cashPay()">`:'<button class="tile" style="height:110px;padding:34px 120px 0 90px" onclick="cashPay()">');
+const Q0=S.qr;S.qr=()=>Q0().replace('appointment check-in top-up ¥100',PAY.desc).replace('>100.00</b>','>'+PAY.amt+'.00</b>').replace('scan area</div>','scan area</div><div style="text-align:right;margin-top:16px"><button class="btn s f" onclick="payDone(\'QR code\')">Simulate: payment success</button> <button class="btn s" onclick="back();toast(\'Payment timed out. Please try again.\')">Simulate: timeout</button></div>');
+const X0=S.fail;S.fail=()=>X0().replace('Outpatient top-up failed','Payment failed').replace('Top-up Result','Payment Result').replace('Card insertion cancelled by user','Payment cancelled or card locked');
+function bankPay(){tries=3;F('Bank Card Payment',[['n','Card number','16–19 digits','maxlength="19" inputmode="numeric"'],['p','PIN','6 digits','type="password" maxlength="6" inputmode="numeric"']],v=>{const e={};if(!/^\d{16,19}$/.test(v.n))e.n='Card number must be 16–19 digits.';else if(v.n==='4000000000000002')e.n='Card declined: insufficient funds.';if(!/^\d{6}$/.test(v.p))e.p='PIN must be 6 digits.';else if(v.p==='000000'&&!e.n){tries--;if(tries<=0){x();go('fail');return{}}e.p='Incorrect PIN. '+tries+' attempt(s) left.'}return e},()=>payDone('Bank card'),'Pay ¥'+PAY.amt)}
+function cashPay(){F('Cash Payment',[['a','Amount inserted (¥)','e.g. '+PAY.amt,'inputmode="numeric"']],v=>{const e={};if(!v.a)e.a='Enter the amount inserted.';else if(!/^\d+$/.test(v.a))e.a='Enter a valid whole number.';else if(+v.a%10)e.a='Notes accepted: ¥10, ¥20, ¥50, ¥100. Amount must be a multiple of 10.';else if(+v.a<PAY.amt)e.a='Insufficient: ¥'+PAY.amt+' required, ¥'+v.a+' inserted.';return e},v=>{const ch=v.a-PAY.amt;payDone('Cash');if(ch>0)toast('Change ¥'+ch+' returned.')},'Pay')}
+function balPay(){if(DB.bal<PAY.amt)return toast('Insufficient balance. Available: ¥'+DB.bal.toFixed(2));payDone('Balance')}
+function payDone(m){const t=nowT();if(PAY.kind==='book'){const a={name:'Dr. Li Yongji',dept:sel.dept,day:6+sel.di,time:sel.time,no:sel.no,fee:PAY.amt,st:'Booked',pay:m};DB.appts.push(a);if(m==='Balance')DB.bal-=PAY.amt;DB.tx.push(['Registration fee ('+m+')',-PAY.amt,t]);PAY.res='Appointment booked';PAY.sub=`Queue No. ${a.no} · 2026-10-${pad(a.day)} ${a.time} · Paid ¥${a.fee} by ${m}`}else{DB.bal+=PAY.amt;DB.tx.push(['Top-up ('+m+')',PAY.amt,t]);PAY.res='Top-up successful';PAY.sub='New balance: ¥'+DB.bal.toFixed(2)}x();go('ok',1)}
+S.ok=()=>{setTimeout(()=>{if(scr==='ok')go('home',1)},8000);return side()+bar('Result')+`<div class="abs panel main"><div class="ttl">— Result —</div><div class="empty" style="margin-top:50px"><div>✅</div><span style="color:#2e9e5b">${PAY.res}</span><br><small style="font-size:15px">${PAY.sub}</small></div><button class="btn" style="display:block;width:100%;margin-top:60px" onclick="go('home',1)">Return to Home</button></div>`};
+/* records */
+S.appts=()=>side()+bar('Personal Center › Appointment Records')+`<div class="abs panel main"><div class="ttl">— Appointment Records —</div>${DB.appts.length?DB.appts.map((a,i)=>`<div class="row" style="padding:12px 22px;font-size:16px;gap:14px;margin-bottom:10px"><b style="font-style:italic;font-size:26px">${a.no}</b><div style="flex:1;line-height:1.5"><b>${a.name}</b> — ${a.dept}<br><small style="color:var(--mute)">2026-10-${pad(a.day)} ${a.time} · Fee ¥${a.fee} · ${a.pay}</small></div><span style="font-weight:700;color:${a.st==='Booked'?'#3b7fd8':a.st==='Cancelled'?'#8a93a6':'#2e9e5b'}">${a.st}</span>${a.st==='Booked'?`<button class="btn s f" onclick="checkin(${i})">Check in</button><button class="btn s" onclick="cancelAp(${i})">Cancel</button>`:''}</div>`).join(''):'<div class="empty"><div>🗒</div>No appointments yet...</div>'}</div>`;
+S.txns=()=>side()+bar('Personal Center › Top-up / Payment Records')+`<div class="abs panel main"><div class="ttl">— Transaction Records —</div>${DB.tx.length?DB.tx.slice().reverse().map(t=>`<div class="row" style="padding:12px 22px;font-size:16px;margin-bottom:8px"><span style="flex:1">${t[0]}</span><small style="color:var(--mute)">${t[2]}</small><b style="color:${t[1]>0?'#2e9e5b':'#e2574c'};width:90px;text-align:right">${t[1]>0?'+':''}¥${Math.abs(t[1]).toFixed(2)}</b></div>`).join(''):'<div class="empty"><div>🗒</div>No data yet...</div>'}</div>`;
+function checkin(i){const a=DB.appts[i];if(a.day!==6)return toast('Check-in is only available on the day of the appointment.');a.st='Checked in';render();toast('Checked in. Please wait for your number to be called.')}
+function cancelAp(i){const a=DB.appts[i];dlg(`<h4>Cancel appointment?</h4><p>Queue No. ${a.no} (2026-10-${pad(a.day)} ${a.time}) will be released and ¥${a.fee} refunded to your hospital balance.</p><div style="display:flex;gap:14px"><button class="btn" style="flex:1" onclick="x()">Keep</button><button class="btn f" style="flex:1" onclick="a=DB.appts[${i}];a.st='Cancelled';DB.bal+=a.fee;DB.tx.push(['Cancellation refund',a.fee,nowT()]);render();toast('Appointment cancelled. ¥'+a.fee+' refunded to balance.')">Confirm cancel</button></div>`)}
+document.body.insertAdjacentHTML('beforeend',`<details id="tg"><summary>Test Guide (rules &amp; test data)</summary><ul><li><b>Login:</b> valid card 2005011300; frozen 1111111111; empty, letters, wrong length, unknown card. Passport (foreign visitors): AA1234567 with date of birth 1990-05-20; also try empty, symbols, wrong length, unknown passport, wrong date</li><li><b>Booking:</b> Sundays (11, 18 Oct) have no doctors; Dr. Gong has 0 slots; one booking per date; taken slots are disabled</li><li><b>Bank card:</b> 16–19 digits, PIN 6 digits; PIN 000000 = wrong (3 tries then locked); 4000000000000002 = declined</li><li><b>Cash:</b> multiple of 10, at least the fee; overpay returns change</li><li><b>Balance:</b> insufficient balance is blocked; top-up ¥10–5000 in tens, cap ¥10,000; refund cannot exceed balance</li><li><b>Appointments:</b> check-in only for 6 Oct; cancel asks to confirm and refunds the fee to balance</li><li><b>Session:</b> auto logout after 60 s idle (data is kept)</li><li><b>End-to-end flow:</b> Log in → Appointment → Book → department → date → doctor → slot → confirm → pay → result</li></ul></details>`);
+/* ===== Doctor roster: different doctors per department, varied schedules ===== */
+const W2=['Tue','Wed','Thu','Fri','Sat','Sun','Mon'];
+const hs=s=>{let x=7;for(const c of String(s))x=(x*31+c.charCodeAt(0))>>>0;return x};
+const SN=['Li','Wang','Zhang','Chen','Liu','Yang','Huang','Zhao','Wu','Zhou','Xu','Sun','Ma','Zhu','Hu','Lin'],GN=['Yongji','Xiaohua','Wei','Min','Jun','Hui','Lei','Ting','Yan','Hao','Fang','Qiang','Na','Bo','Xin','Jie'];
+const TT=[['Chief Physician',100],['Associate Chief',60],['Attending',30]],PT=[['Mon','Wed','Fri'],['Tue','Thu','Sat'],['Mon','Tue','Wed','Thu','Fri'],['Tue','Fri'],['Mon','Thu','Sat'],['Wed','Fri']];
+const AMT=['08:30','08:45','09:00','09:15','09:30','09:45','10:00','10:15','10:30','10:45'],PMT=['14:00','14:15','14:30','14:45','15:00','15:15','15:30','15:45','16:00'];
+const addm=t=>{let[a,b]=t.split(':').map(Number);b+=15;if(b>=60){a++;b-=60}return pad(a)+':'+pad(b)};
+function docsOf(d){const n=2+hs(d)%3,team=/Team/.test(d);return Array.from({length:n},(_,i)=>{const s=d+'#'+i,t=TT[hs(s+'t')%3],c=hs(s+'c');return{i,id:s,name:'Dr. '+SN[hs(s+'n')%16]+' '+GN[hs(s+'g')%16],title:team?'Expert Team':t[0],fee:team?150:t[1],days:PT[hs(s+'p')%6],ses:['AM','PM','All day'][hs(s+'s')%3],campus:['South Baixiang Campus','Xueyuan Campus','Main Campus'][c%3],room:`Bldg ${1+c%4}, Floor ${1+(c>>>3)%5}, Room ${1+(c>>>6)%12}`}})}
+function slotsOf(d,di){if(!d.days.includes(W2[di%7]))return null;const full=hs(d.id+di)%8===0,k=3+hs(d.id+di+'k')%4;let ts=[];if(d.ses!=='PM')ts=ts.concat(AMT.slice(0,k).map((s,j)=>[s,j+1]));if(d.ses!=='AM')ts=ts.concat(PMT.slice(0,k).map((s,j)=>[s,21+j]));return ts.map(([s,n])=>{const t=s+'-'+addm(s);return{t,no:n,taken:full||hs(d.id+di+s)%3===0||DB.appts.some(a=>a.st!=='Cancelled'&&a.id===d.id&&a.day===6+di&&a.time===t)}})}
+S.doctors=()=>{const di=sel.di||0,work=docsOf(sel.dept).filter(d=>d.days.includes(W2[di%7])),ds=work.filter(d=>(!sel.ft||sel.ft==='All titles'||d.title===sel.ft)&&(!sel.fs||sel.fs==='All day'||d.ses===sel.fs||d.ses==='All day'));
+ const dd=(k,o)=>`<select onchange="sel.${k}=this.value;render()" style="font-size:16px;padding:6px 10px;border:1px solid #cfd6e6;border-radius:8px;background:#fff">${o.map(x=>`<option ${sel[k]===x?'selected':''}>${x}</option>`).join('')}</select>`;
+ const card=d=>{const r=slotsOf(d,di).filter(s=>!s.taken).length;return `<button class="doc" style="${r?'':'opacity:.6'}" onclick="chooseDoc(${d.i})"><span class="fee">¥${d.fee}.00</span><span class="n">${d.name}</span> <span class="tag">${d.title}</span> (${d.ses})<br>${d.campus} &nbsp; ${sel.dept} &nbsp; ${r?'Remaining: '+r:'Fully booked'}<br>Room: ${d.room}</button>`};
+ return bar2('Book Appointment › Doctor List')+`<div class="abs panel main" style="left:60px"><div class="ttl">— Doctor List —</div><div class="dates">${W2.concat(W2).slice(0,13).map((w,i)=>`<div class="dt ${i==di?'on':''}" style="cursor:pointer" onclick="sel.di=${i};render()">${pad(6+i)} Oct<br>${w}</div>`).join('')}</div><div style="display:flex;gap:16px;margin-top:16px;align-items:center;color:#586079">Filter: ${dd('ft',['All titles','Chief Physician','Associate Chief','Attending','Expert Team'])}${dd('fs',['All day','AM','PM'])}</div>${!work.length?'<div class="empty" style="margin-top:90px"><div>📅</div>No doctors scheduled on this date.</div>':!ds.length?'<div class="empty" style="margin-top:90px"><div>🔍</div>No doctors match the selected filters.</div>':`<div class="dr">${ds.map(card).join('')}</div>`}</div>`};
+function chooseDoc(i){const d=docsOf(sel.dept)[i],di=sel.di||0;if(!slotsOf(d,di).some(s=>!s.taken))return toast('No slots remaining for this doctor on this date.');if(DB.appts.some(a=>a.st!=='Cancelled'&&a.id===d.id&&a.day===6+di))return toast('You already have an appointment with this doctor on this date.');sel.doc=d;/Team/.test(sel.dept)?modal('notice2'):go('slots')}
+function pick(n){sel.dept=n;sel.di=0;sel.ft=sel.fs='';go('doctors')}
+S.slots=()=>{const d=sel.doc,di=sel.di||0;return bar2('Book Appointment › Time Slots')+`<div class="abs panel main" style="left:60px"><div class="ttl">— Time Slots —</div><div style="text-align:center;color:#586079;margin:-8px 0 20px"><b>${d.name}</b> · ${d.title} · 2026-10-${pad(6+di)} (${W2[di%7]})</div><div style="display:flex;flex-wrap:wrap;gap:16px">${slotsOf(d,di).map(s=>{const c=DB.appts.some(a=>a.st!=='Cancelled'&&a.day===6+di&&a.time===s.t&&a.id!==d.id);return `<button class="chip" style="width:230px;font-weight:700;${s.taken||c?'opacity:.45':''}" onclick="${s.taken?`toast('This slot is already taken.')`:c?`toast('You already have another appointment at this time.')`:`sel.time='${s.t}';sel.no=${s.no};go('confirm')`}"><span style="background:var(--blue);color:#fff;padding:2px 6px;border-radius:3px;font-size:12px">${s.no}</span> ${s.t}${s.taken?' (taken)':''}</button>`}).join('')}</div></div>`};
+const K2=S.confirm;S.confirm=()=>K2().replace('Dr. Li Yongji',sel.doc.name).replace('Chief Physician',sel.doc.title).replace('¥100.00','¥'+sel.doc.fee+'.00');
+const P1=S.pay;S.pay=()=>{if(PAY.kind==='book'&&sel.doc){PAY.amt=sel.doc.fee;PAY.desc='registration fee ¥'+PAY.amt}return P1()};
+function payDone(m){const t=nowT();if(PAY.kind==='book'){const d=sel.doc,a={id:d.id,name:d.name,title:d.title,dept:sel.dept,day:6+sel.di,time:sel.time,no:sel.no,fee:PAY.amt,st:'Booked',pay:m};DB.appts.push(a);if(m==='Balance')DB.bal-=PAY.amt;DB.tx.push(['Registration fee ('+m+')',-PAY.amt,t]);PAY.res='Appointment booked';PAY.sub=`${a.name} · Queue No. ${a.no} · 2026-10-${pad(a.day)} ${a.time} · Paid ¥${a.fee} by ${m}`}else{DB.bal+=PAY.amt;DB.tx.push(['Top-up ('+m+')',PAY.amt,t]);PAY.res='Top-up successful';PAY.sub='New balance: ¥'+DB.bal.toFixed(2)}x();go('ok',1)}
+$('#tg ul').insertAdjacentHTML('beforeend','<li><b>Roster:</b> each department has 2–4 different doctors; fees by title (¥30 / ¥60 / ¥100, team ¥150); each works fixed weekdays and AM/PM/all-day sessions; some dates are fully booked; filters by title and session</li>');
+/* ===== Accessibility: Large Text mode for elderly users ===== */
+let big=false;
+function scaleAll(root){const els=[...root.querySelectorAll('*')],sz=els.map(e=>parseFloat(getComputedStyle(e).fontSize));els.forEach((e,i)=>{if(sz[i])e.style.fontSize=(sz[i]<30?sz[i]*1.3:sz[i]*1.1)+'px'})}
+function addBig(){
+ st.insertAdjacentHTML('beforeend',`<button id="bigbtn" class="abs btn o" aria-pressed="${big}" onclick="toggleBig()" style="right:290px;top:12px;height:54px;font-size:20px;z-index:5">A+ Large Text: ${big?'ON':'OFF'}</button><button id="helpbtn" class="abs btn f" onclick="toast('A staff member has been notified and is on the way.')" style="right:610px;top:12px;height:54px;font-size:20px;z-index:5">Need Help</button>`);
+ st.classList.toggle('big',big);
+ if(big){if(left===60)left=120;scaleAll(st)}}
+function toggleBig(){big=!big;left=big?120:60;render()}
+const _r=render;render=function(){_r();addBig()};
+const _dlg=dlg;dlg=function(h){_dlg(h);if(big)scaleAll($('#modal'))};
+const _mod=modal;modal=function(k){_mod(k);if(big)scaleAll($('#modal'))};
+$('#tg ul').insertAdjacentHTML('beforeend','<li><b>Large Text mode:</b> orange button at the top of every screen; enlarges text and buttons, raises contrast and extends auto-logout from 60 s to 120 s. A “Need Help” button alerts staff.</li>');
+/* ===== Language switch: Chinese / English (Chinese terms follow the real kiosk screens) ===== */
+let lang = 'en';
+const ZH = Object.fromEntries(String.raw`
+Wenzhou Medical University Hospital=>温州医科大学附属第一医院
+Home=>首页
+Back=>返回
+End Service=>结束服务
+Exit=>退出
+Personal Center=>个人中心
+Print Reports=>报告打印
+Level 2 Menu=>二级菜单
+Select Menu=>选择菜单
+Menu=>功能菜单
+Print=>报告打印
+Medical Insurance e-Certificate=>医保电子凭证
+Recommended=>推荐
+Social Security Card=>社会保障卡
+Hospital Visit Card=>院内就诊卡
+Passport (Foreign Visitors)=>护照（外籍人士）
+PASSPORT=>护照
+Passport number=>护照号码
+e.g. AA1234567=>例如 AA1234567
+Date of birth=>出生日期
+YYYY-MM-DD=>年-月-日 (YYYY-MM-DD)
+Demo passport: AA1234567 · DOB 1990-05-20=>演示护照：AA1234567 · 出生日期：1990-05-20
+Passport number is required.=>请输入护照号码。
+Use 6–9 letters and digits only. No spaces or symbols.=>请输入6–9位字母或数字，不含空格和符号。
+Passport not found. Check the number and try again.=>未找到该护照，请核对号码后重试。
+Date of birth is required.=>请输入出生日期。
+Enter the date as YYYY-MM-DD.=>请按 年-月-日 (YYYY-MM-DD) 格式输入。
+Date of birth cannot be in the future.=>出生日期不能晚于今天。
+Date of birth does not match our record.=>出生日期与记录不符。
+Public Services=>便民查询
+Eject Card=>退卡
+Please scan or insert your card=>请刷卡或扫码
+No card inserted=>未插入卡片
+Your visit information=>您的就诊信息
+Balance=>院内余额
+Inpatient=>住院业务
+Top-up / Refund=>充值/退费
+More=>更多功能
+Visit process=>就医流程
+Book Appointment=>预约挂号
+Appointment Check-in=>预约签到
+Outpatient Payment=>门诊缴费
+Exam Check-in=>检查签到
+Report Printing=>报告打印
+Completed=>完成就诊
+Reprint Appointment Slip=>补打预约凭条
+Reprint Payment Slip=>补打缴费凭条
+No appointments yet — tap Book Appointment=>您还未预约，请前往预约...
+View Records on Phone=>预留手机查预约记录
+No receipt to reprint=>没有可补打的凭条
+No payment slip to reprint=>没有可补打的缴费凭条
+Visit your phone app to view records=>请使用手机查看预约记录
+Outpatient Balance to Inpatient=>门诊余额转住院
+Print Discharge List=>出院清单打印
+Outpatient Top-up=>门诊充值
+Outpatient Refund=>门诊退费
+Bank Card Refund=>银行卡退费
+Lab Report=>检验报告
+Medical Record Print=>病历打印
+Pathology Print=>病理打印
+PET-CT Report=>petct报告
+Cancel Appointment=>取消预约
+Retrieve Queue Number=>取回诊号
+Tap to select ›=>点击选择 ›
+No inpatient information=>没有住院信息
+No appointments to check in=>暂无可签到的预约
+No appointments to cancel=>暂无可取消的预约
+No queue number found=>未找到诊号
+Discharge List=>清单列表
+Outpatient Records=>门诊病历
+Refund=>退费
+Transaction Records=>交易记录
+No data yet...=>暂无数据...
+Unable to get the patient card binding=>无法获取病人卡号的绑卡关系
+Your refundable balance is 0=>您的预存帐户可退资金为0
+Appointment / Registration=>预约/挂号
+Exam Services=>检查服务
+Appointment / Check-in ›=>预约/签到 ›
+Information Query=>信息查询
+No unpaid bills=>暂无待缴费账单
+Department List=>科室列表
+Search by Doctor Schedule=>按医生查询排班
+Doctor schedule search is not available in this demo=>演示版暂不支持按医生查询排班
+Doctor List=>医生列表
+Time Slots=>时段列表
+Filter:=>筛选：
+All titles=>全部职称
+Chief Physician=>主任医师
+Associate Chief=>副主任医师
+Attending=>主治医师
+Expert Team=>专家团队
+All day=>全天
+AM=>上午
+PM=>下午
+Fully booked=>已约满
+No doctors scheduled on this date.=>该日期暂无医生排班
+No doctors match the selected filters.=>没有符合条件的医生
+South Baixiang Campus=>南白象院区
+Xueyuan Campus=>学院院区
+Main Campus=>本部院区
+No slots remaining for this doctor on this date.=>该医生当天已无余号
+You already have an appointment with this doctor on this date.=>您当天已预约该医生
+You already have an appointment on this date.=>您当天已有预约
+This slot is already taken.=>该时段已被预约
+You already have another appointment at this time.=>您在该时间已有其他预约
+Reminder=>温馨提示
+A team appointment is a multidisciplinary clinic. Doctors in the team see patients in rotation, and the treatment plan is reviewed by the team's core experts to keep care consistent.=>团队号为多学科协作门诊，就诊医生由专家团队内成员轮流坐诊，诊疗方案由团队核心专家统一审核，确保诊疗质量一致。
+OK=>确定
+Confirm Details=>确认信息
+Registration fee:=>挂号费：
+Queue No.=>预约序号
+Visit time:=>就诊时间：
+ID No.:=>身份证号：
+1. Clinic hours: 08:00-16:30=>1.门诊时间:08:00-16:30
+2. Please check in at the triage desk of your clinic area on arrival.=>2.请到所在诊区分诊台报到候诊。
+Confirm Appointment=>确认预约
+Confirm=>确认
+Cancel=>取消
+Submit=>提交
+Continue=>继续
+Log in=>登录
+Card number=>卡号
+10-digit number=>10位卡号
+PIN=>密码
+16–19 digits=>16–19位数字
+6 digits=>6位数字
+Pay=>支付
+Refund=>退费
+Select Payment Method=>选择支付方式
+Payment order=>支付订单信息
+Order amount:=>订单金额：
+Pay by QR Code=>付款码支付
+Bank Card=>银行卡支付
+Cash=>现金支付
+Hospital Balance=>院内余额支付
+Top-up=>充值
+Aggregated Payment=>聚合支付
+Open Alipay or WeChat and align the payment code with the scan area=>请打开支付宝或微信付款码对准扫码区域
+Simulate: payment success=>模拟：支付成功
+Simulate: timeout=>模拟：超时
+Payment timed out. Please try again.=>支付超时，请重试
+Payment failed=>支付失败
+Payment cancelled or card locked=>支付已取消或银行卡已锁定
+Payment Result=>支付结果
+Top-up Result=>充值结果
+Result=>结果
+Return to Home=>返回首页
+Bank Card Payment=>银行卡支付
+Cash Payment=>现金支付
+Outpatient Top-up=>门诊充值
+Appointment booked=>预约成功
+Top-up successful=>充值成功
+Male=>男性
+Hospital balance (¥)=>院内余额(元)
+Patient Details=>患者详情
+Patient details are not available in this demo=>演示版暂不支持患者详情
+Insurance Spending Details=>医保消费明细
+Appointment Records=>预约记录
+Payment Records=>缴费记录
+Top-up / Refund Records=>充值/退款记录
+Wenzhou Medical Records=>温州市就医记录
+Booked=>已预约
+Checked in=>已签到
+Cancelled=>已取消
+Check in=>签到
+QR code=>付款码
+Bank card=>银行卡
+Cancellation refund=>取消预约退款
+Check-in is only available on the day of the appointment.=>仅限预约当天签到
+Checked in. Please wait for your number to be called.=>签到成功，请等候叫号。
+Cancel appointment?=>取消预约？
+Keep=>保留
+Confirm cancel=>确认取消
+No appointments yet...=>暂无预约...
+Need Help=>需要帮助
+A+ Large Text: OFF=>A+ 大字模式：关
+A+ Large Text: ON=>A+ 大字模式：开
+A staff member has been notified and is on the way.=>已通知工作人员，请稍候。
+Demo card: 2005011300=>演示卡号：2005011300
+Card number is required.=>请输入卡号。
+Digits only. Letters and symbols are not allowed.=>仅限数字，不能输入字母或符号。
+Card number must be exactly 10 digits.=>卡号必须为10位数字。
+This card is frozen. Please visit the service desk.=>该卡已被冻结，请到服务台处理。
+Card not found. Check the number and try again.=>未找到该卡，请核对卡号后重试。
+Top-up amount (¥)=>充值金额（¥）
+10 – 5000=>10 – 5000
+Prepayment is limited to cases listed in the hospital notice (demo).=>根据医院通知，门诊预存仅限通知所列情形（演示）。
+Enter a top-up amount.=>请输入充值金额。
+Enter a whole number. No decimals or symbols.=>请输入整数，不能含小数或符号。
+Minimum top-up is ¥10.=>最低充值金额为¥10。
+Maximum single top-up is ¥5,000.=>单次最高充值¥5,000。
+Amount must be a multiple of 10.=>金额必须是10的整数倍。
+Balance cannot exceed ¥10,000.=>院内余额不能超过¥10,000。
+Refund amount (¥)=>退费金额（¥）
+Enter a refund amount.=>请输入退费金额。
+Enter a positive amount (max 2 decimals).=>请输入大于0的金额（最多两位小数）。
+Digits only.=>仅限数字。
+Card number must be 16–19 digits.=>卡号必须为16–19位数字。
+Card declined: insufficient funds.=>银行卡被拒：余额不足。
+PIN must be 6 digits.=>密码必须为6位数字。
+Amount inserted (¥)=>投入金额（¥）
+Enter the amount inserted.=>请输入投入的金额。
+Enter a valid whole number.=>请输入有效的整数。
+Notes accepted: ¥10, ¥20, ¥50, ¥100. Amount must be a multiple of 10.=>可用面额：¥10、¥20、¥50、¥100，金额须为10的整数倍。
+Technical support: Zhejiang Health Information Technology=>技术支持：浙江健康信息科技
+Bank: Bohai Bank=>银行：渤海银行
+Cash top-up: Supported=>现金充值：支持
+s to auto logout=>秒后自动退出
+Mon=>星期一
+Tue=>星期二
+Wed=>星期三
+Thu=>星期四
+Fri=>星期五
+Sat=>星期六
+Sun=>星期日
+Geriatric Joint Clinic=>老年联合门诊
+TCM Department=>国医馆
+Liver Tumor Center=>肝脏肿瘤诊治中心
+Team Appointment=>团队预约
+Pain Medicine Center=>疼痛医学中心
+Sleep Medicine Center=>睡眠医学中心
+Weight Management Center=>体重管理中心
+Aesthetic Medicine=>医学美容中心
+Sports Medicine Center=>运动医学中心
+Memory Clinic=>认知记忆门诊
+Health Management=>健康管理门诊
+Internal Medicine=>内科
+Surgery=>外科
+Orthopedics=>骨科
+Geriatric Insomnia=>老年失眠门诊
+Geriatric Mood Disorder=>老年情绪障碍门诊
+Geriatric Medication Consult=>老年合并用药咨询
+TCM Clinic=>国医馆门诊
+Osteoporosis=>骨质疏松
+TCM Gynecology=>中医妇科
+TCM Dermatology=>中医皮肤科
+TCM Oncology=>中医肿瘤
+Integrative Fertility Clinic=>中西医结合辅助生殖门诊
+Integrative Breast Clinic=>中西医乳腺专病门诊
+TCM Thrombocytopenia=>血小板减少症中医门诊
+Integrative Rehabilitation=>中西医结合康复门诊
+Liver Tumor Clinic=>肝脏肿瘤诊治门诊
+Liver Tumor Follow-up=>肝脏肿瘤随访门诊
+Yu & Chen Expert Team=>余志贤、陈伟专家团队门诊
+Wang Ying Expert Team=>王莹专家团队
+Pain Clinic=>疼痛专病门诊
+Headache Clinic=>头痛专病门诊
+Trigeminal Neuralgia=>三叉神经痛专病门诊
+Ankylosing Spondylitis=>强直性脊柱炎
+Gout Clinic=>痛风专病门诊
+Joint Pain=>骨关节痛
+Herpes Zoster Pain=>带状疱疹相关性疼痛专病门诊
+Neck-Shoulder-Back Pain=>颈肩腰腿痛门诊
+Acupuncture Pain Clinic=>针灸镇痛专病门诊
+Pain Department=>疼痛科
+Laser Injection Aesthetics=>激光注射美容
+Spot Removal=>祛斑
+Aesthetic Consultation=>医学美容咨询门诊
+Fat Reduction=>减脂
+Facial Anti-aging Injection=>面部注射抗衰美容门诊
+Sports Medicine (Arthroscopy) Clinic=>运动医学(关节镜)门诊
+Alzheimer's (Geriatric Dementia)=>阿尔茨海默病(老年痴呆)
+Lifestyle Management=>生活方式管理门诊
+Gut Microbiome Nutrition=>肠道微生态营养门诊
+Multidisciplinary Health=>健康管理多学科会诊
+Post-checkup Consult=>检后咨询门诊
+Infectious Disease=>感染科
+Neurology=>神经内科
+General Medicine=>全科医学
+Gastroenterology=>消化内科
+Geriatrics=>老年医学科
+Cardiology=>心血管内科
+Psychiatry=>精神卫生科
+Nephrology=>肾内科
+Respiratory & Critical Care=>呼吸与危重症医学科
+Hematology=>血液内科
+Rheumatology & Immunology=>风湿免疫科
+Endocrinology=>内分泌科
+Nuclear Medicine=>核医学
+ICU Teaching Clinic=>ICU教学门诊
+AD Diagnosis Center=>AD诊疗中心
+Wound Repair=>创面修复
+Gastrointestinal Surgery=>胃肠外科
+Colorectal Surgery=>结直肠肛门外科
+Vascular Surgery=>血管外科
+Urology=>泌尿外科
+Burn & Trauma Center=>烧伤·伤口中心
+Trauma Surgery (Emergency)=>创伤外科(急诊外科)
+Hepatobiliary Surgery=>肝胆胰外科
+Urology (Transplant)=>泌尿外科(肾移植)
+Thoracic Surgery=>胸外科
+Neurosurgery=>神经外科
+Breast Surgery=>乳腺外科
+Thyroid Surgery=>甲状腺外科
+Hernia & Abdominal Wall=>疝与腹壁外科
+Cardiac Surgery=>心脏外科
+Ortho – Trauma=>骨科-创伤骨科
+Ortho – Joint=>骨科-关节外科
+Ortho – Spine=>骨科-脊柱外科
+Ortho – Hand & Nerve=>骨科-手外科/周围神经外科
+Ortho Teaching Clinic=>骨科教学门诊
+Sports Medicine (Arthroscopy)=>运动医学(关节镜)门诊
+Foot & Ankle Clinic=>足踝外科门诊
+`.trim().split('\n').map(l => l.split('=>')));
+const SUR = {Li:'李',Wang:'王',Zhang:'张',Chen:'陈',Liu:'刘',Yang:'杨',Huang:'黄',Zhao:'赵',Wu:'吴',Zhou:'周',Xu:'徐',Sun:'孙',Ma:'马',Zhu:'朱',Hu:'胡',Lin:'林',Jiang:'蒋',Gao:'高',Xie:'谢',Han:'韩',Gu:'顾',Xia:'夏',Du:'杜'};
+const GIV = {Yongji:'永吉',Xiaohua:'小花',Wei:'伟',Min:'敏',Jun:'军',Hui:'慧',Lei:'磊',Ting:'婷',Yan:'燕',Hao:'浩',Fang:'芳',Qiang:'强',Na:'娜',Bo:'波',Xin:'欣',Jie:'杰'};
+const WK = ['日','一','二','三','四','五','六'];
+const RULES = [
+  [/^(\d+)s to auto logout$/, (m, n) => n + '秒后自动退出'],
+  [/^— (.+) —$/, (m, a) => '— ' + T2(a) + ' —'],
+  [/^Terminal ID: (\S+)$/, (m, a) => '终端编号：' + a],
+  [/^Version: (\S+)$/, (m, a) => '版本号：' + a],
+  [/^Repair hotline: (\d+)$/, (m, a) => '维修电话：' + a],
+  [/^Phone: (.+)$/, (m, a) => '手机号码：' + a],
+  [/^Passport: (.+)$/, (m, a) => '护照号码：' + a],
+  [/^Remaining: (\d+)$/, (m, a) => '余号:' + a],
+  [/^Room: Bldg (\d+), Floor (\d+), Room (\d+)$/, (m, a, b, c) => `坐诊：${a}号楼${b}楼 诊室${c}`],
+  [/^(\d\d) Oct$/, (m, d) => `10月${d}日`],
+  [/^Dr\. (\w+) (\w+)$/, (m, a, b) => (SUR[a] || a) + (GIV[b] || b)],
+  [/^\((AM|PM|All day)\)$/, (m, a) => '(' + T2(a) + ')'],
+  [/^(.+) Expert Team Clinic$/, (m, a) => (SUR[a] || a) + '专家团队门诊'],
+  [/^(.*?)\s*\(taken\)$/, (m, a) => a + ' (已约满)'],
+  [/^Fee ¥(\d+)$/, (m, a) => '挂号费 ¥' + a],
+  [/^Booked on: (.+)$/, (m, a) => '预约日期：' + a],
+  [/^Patient: (\S+)$/, (m, a) => '就诊人：' + a],
+  [/^Queue No\. (\d+)$/, (m, a) => '序号 ' + a],
+  [/^Description: (.+)$/, (m, a) => '支付描述：' + T2(a)],
+  [/^registration fee ¥(\d+)$/, (m, a) => '挂号费 ¥' + a],
+  [/^outpatient top-up ¥(\d+)$/, (m, a) => '门诊充值 ¥' + a],
+  [/^Paid ¥(\d+) by (.+)$/, (m, a, b) => `已支付 ¥${a}（${T2(b)}）`],
+  [/^New balance: (.+)$/, (m, a) => '当前余额：' + a],
+  [/^Registration fee \((.+)\)$/, (m, a) => `挂号费（${T2(a)}）`],
+  [/^Top-up \((.+)\)$/, (m, a) => `充值（${T2(a)}）`],
+  [/^Next: (.+), (\d{4}-\d\d-\d\d) (\S+), Queue (\d+)$/, (m, a, b, c, d) => `最近预约：${T2(a)}，${b} ${c}，序号${d}`],
+  [/^Insufficient balance\. Available: (.+)$/, (m, a) => '院内余额不足，当前余额：' + a],
+  [/^Refund of ¥(.+) submitted\.$/, (m, a) => `已提交退款 ¥${a}。`],
+  [/^Change ¥(\d+) returned\.$/, (m, a) => `已找零 ¥${a}。`],
+  [/^Appointment cancelled\. ¥(\d+) refunded to balance\.$/, (m, a) => `预约已取消，¥${a}已退回院内余额。`],
+  [/^Insufficient: ¥(\d+) required, ¥(\d+) inserted\.$/, (m, a, b) => `金额不足：需 ¥${a}，已投入 ¥${b}。`],
+  [/^Incorrect PIN\. (\d+) attempt\(s\) left\.$/, (m, a) => `密码错误，还可尝试${a}次。`],
+  [/^Max ¥(.+)$/, (m, a) => '最多 ¥' + a],
+  [/^Refund exceeds balance \(¥(.+)\)\.$/, (m, a) => `退费金额超过余额（¥${a}）。`],
+  [/^e\.g\. (\d+)$/, (m, a) => '例如 ' + a],
+  [/^Pay ¥(\d+)$/, (m, a) => '支付 ¥' + a],
+  [/^Demo card: (\d+)$/, (m, a) => '演示卡号：' + a],
+  [/^Return to Home \((\d+)s\)$/, (m, a) => `返回首页(${a}s)`],
+  [/^Date of birth: (.+)$/, (m, a) => '出生日期：' + a],
+  [/^(\d+) yrs$/, (m, a) => a + '岁'],
+  [/^Queue No\. (\d+) \((.+)\) will be released and ¥(\d+) refunded to your hospital balance\.$/, (m, a, b, c) => `诊号${a}（${b}）将被释放，¥${c}将退回您的院内余额。`],
+];
+function T2(b) {
+  if (ZH[b] !== undefined) return ZH[b];
+  for (const [re, f] of RULES) { const x = b.match(re); if (x) return f(...x); }
+  const p = b.match(/^([^A-Za-z0-9¥]+?)\s*([A-Za-z][\s\S]*)$/);
+  if (p) { const t = T2(p[2]); if (t !== p[2]) return p[1] + ' ' + t; }
+  for (const sep of [' › ', ' — ', ' · ']) if (b.includes(sep)) return b.split(sep).map(T2).join(sep);
+  return b;
+}
+function T1(s) {
+  const m = s.match(/^(\s*)([\s\S]*?)(\s*)$/);
+  return m[2] ? m[1] + T2(m[2]) + m[3] : s;
+}
+function T(s) {
+  return s.split(/(\s*\u00a0\s*)/).map((p, i) => (i % 2 ? p : T1(p))).join('');
+}
+/* END-TR-CORE */
+
+const ZHFONT = '"Microsoft YaHei","PingFang SC","Noto Sans SC","Segoe UI",Arial,sans-serif';
+function trNode(n) {
+  const p = n.parentNode;
+  if (!p || (p.closest && p.closest('#langbox'))) return;
+  const v = n.nodeValue, t = T(v);
+  if (t !== v) n.nodeValue = t;
+}
+function trTree(root) {
+  if (lang !== 'zh') return;
+  root.querySelectorAll('option').forEach(o => { if (!o.hasAttribute('value')) o.setAttribute('value', o.textContent); });
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), ns = [];
+  while (w.nextNode()) ns.push(w.currentNode);
+  ns.forEach(trNode);
+  root.querySelectorAll('input[placeholder]').forEach(i => { i.placeholder = T(i.placeholder); });
+}
+const trObs = new MutationObserver(ms => {
+  if (lang !== 'zh') return;
+  for (const m of ms) {
+    if (m.type === 'characterData') trNode(m.target);
+    else m.addedNodes.forEach(n => { if (n.nodeType === 3) trNode(n); else if (n.nodeType === 1) trTree(n); });
+  }
+  trObs.takeRecords();
+});
+trObs.observe(st, { childList: true, subtree: true, characterData: true });
+const _clock = clock;
+clock = function () {
+  if (lang !== 'zh') return _clock();
+  const c = $('#clock'); if (!c) return;
+  const d = new Date(), h = d.getHours(), mm = String(d.getMinutes()).padStart(2, '0');
+  c.innerHTML = `${h < 12 ? '上午' : '下午'} ${h}:${mm}<small>${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 星期${WK[d.getDay()]}</small>`;
+};
+function setLang(l) { if (l === lang) return; lang = l; render(); }
+function addLang() {
+  st.classList.toggle('zh', lang === 'zh');
+  st.insertAdjacentHTML('beforeend', `<div id="langbox" class="abs" style="right:36px;top:14px;display:flex;z-index:6"><button class="btn s ${lang === 'zh' ? 'f' : ''}" onclick="setLang('zh')" style="border-radius:10px 0 0 10px;height:52px;font-size:20px;min-width:84px" aria-pressed="${lang === 'zh'}">中文</button><button class="btn s ${lang === 'en' ? 'f' : ''}" onclick="setLang('en')" style="border-radius:0 10px 10px 0;height:52px;font-size:20px;min-width:104px" aria-pressed="${lang === 'en'}">English</button></div>`);
+  const b = $('#bigbtn'), h = $('#helpbtn');
+  if (b) b.style.right = '540px';
+  if (h) h.style.right = '860px';
+  if (big) scaleAll($('#langbox'));
+  clock();
+  if (lang === 'zh') trTree(st);
+}
+const _r3 = render;
+render = function () { _r3(); addLang(); };
+$('#tg ul').insertAdjacentHTML('beforeend', '<li><b>Language switch:</b> 中文 / English buttons at the top right of every screen. Chinese labels follow the real kiosk screens; validation messages are translated for this prototype.</li>');
+
+render();
+</script></body></html>
